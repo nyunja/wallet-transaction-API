@@ -1,0 +1,46 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wallet_api-db
+    environment:
+      POSTGRES_DB: wallet_api
+      POSTGRES_USER: wallet_api_user
+      POSTGRES_PASSWORD: wallet_api_secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wallet_api_user -d wallet_api"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: wallet_api-api
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: wallet_api
+      DB_USER: wallet_api_user
+      DB_PASSWORD: wallet_api_secret
+      JWT_SECRET: dev-jwt-secret-key-not-for-production
+      JWT_EXPIRES_IN: 24h
+      JWT_REFRESH_EXPIRES_IN: 7d
+      RATE_LIMIT_WINDOW_MS: 900000
+      RATE_LIMIT_MAX_REQUESTS: 100
+      CORS_ORIGIN: "*"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "npx knex migrate:latest && npx knex seed:run && node src/server.js"
+
+volumes:
+  pgdata:
