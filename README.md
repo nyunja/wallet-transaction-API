@@ -42,8 +42,8 @@ A production-quality RESTful API for wallet management and transactions, built w
 
 ```bash
 # Clone the repo
-git clone https://github.com/your-username/vuna-test-v1.git
-cd vuna-test-v1
+git clone https://github.com/nyunja/wallet-transaction-API.git
+cd wallet-transaction-API
 
 # Start everything (app + PostgreSQL)
 docker compose up --build
